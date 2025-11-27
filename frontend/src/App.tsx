@@ -1,8 +1,8 @@
 import { RouterProvider } from "react-router-dom";
 import { router } from "@/router";
-import AuthGate from "@/components/AuthGate";
-import { QueryProvider } from "@/components/QueryProvider";
-import { ToastProvider } from "@/components/Toast";
+import { AuthGate } from "@/providers/AuthGate";
+import { QueryProvider } from "@/providers/QueryProvider";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 export default function App() {
   return (

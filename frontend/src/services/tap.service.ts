@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { useTap } from "@/hooks/useTap";
+import { tap } from "@/repositories/tap.repository";
 
 export function useRoundTap(roundId: string) {
-  const tap = useTap(roundId);
   const [lastPoints, setLastPoints] = useState<number | null>(null);
   const [myScore, setMyScore] = useState<number>(0);
+  const [isPending, setIsPending] = useState(false);
 
   const handleTap = async () => {
+    setIsPending(true);
     try {
-      const res = await tap.mutateAsync();
+      const res = await tap(roundId);
       const newScore = res.score;
       const oldScore = myScore;
       const gained = newScore - oldScore;
@@ -19,7 +20,11 @@ export function useRoundTap(roundId: string) {
       setTimeout(() => {
         setLastPoints(null);
       }, 500);
-    } catch {}
+    } catch {
+      // Handle error silently or show toast
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return {
@@ -27,6 +32,7 @@ export function useRoundTap(roundId: string) {
     lastPoints,
     myScore,
     setMyScore,
-    isPending: tap.isPending,
+    isPending,
   };
 }
+

@@ -1,27 +1,13 @@
 import { useAuthStore } from "@/store/auth";
-import { useRounds } from "@/hooks/useRounds";
-import { useCreateRound } from "@/hooks/useCreateRound";
+import { useRoundsRepository as useRounds } from "@/repositories/round.repository";
+import { useCreateRoundFlow } from "@/services/round.service";
 import RoundCard from "@/components/RoundCard";
-import { useNavigate } from "react-router-dom";
-import { useToast } from "@/components/Toast";
 import UserHeader from "@/components/UserHeader";
 
 export default function RoundsPage() {
   const user = useAuthStore((s) => s.user);
-  const navigate = useNavigate();
-
   const { data, isLoading, isError } = useRounds();
-  const createRound = useCreateRound();
-  const { showToast } = useToast();
-
-  const handleCreate = async () => {
-    try {
-      const round = await createRound.mutateAsync();
-      navigate(`/round/${round.id}`);
-    } catch {
-      showToast("Ошибка создания раунда", "error");
-    }
-  };
+  const { handleCreate, isPending } = useCreateRoundFlow();
 
   return (
     <div className="max-w-3xl mx-auto mt-6">
@@ -35,9 +21,9 @@ export default function RoundsPage() {
           <button
             className="btn btn-primary"
             onClick={handleCreate}
-            disabled={createRound.isPending}
+            disabled={isPending}
           >
-            {createRound.isPending ? (
+            {isPending ? (
               <span className="loading loading-spinner"></span>
             ) : (
               "Создать раунд"
